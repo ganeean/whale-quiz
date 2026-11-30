@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>你属于哪一系的鲸鱼？</title>
+<style>
+  :root{
+    --ink:#eaf2ff;
+    --dim:#8fa6c4;
+    --deep:#050b18;
+    --deep2:#0a1730;
+    --line:rgba(140,180,255,.16);
+    --accent:#6fd3ff;
+    --accent2:#ffb3c7;
+    --card:rgba(255,255,255,.045);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(120% 80% at 50% -10%, #12305c 0%, rgba(10,23,48,0) 60%),
+      radial-gradient(90% 60% at 80% 110%, #0b2c4a 0%, rgba(5,11,24,0) 55%),
+      var(--deep);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    min-height:100vh;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:660px;margin:0 auto;padding:34px 20px 70px}
+  .topbar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:26px;font-size:12.5px;letter-spacing:.12em;color:var(--dim)}
+  .brand{color:var(--ink);letter-spacing:.16em}
+  .screen{display:none;animation:fade .35s ease}
+  .screen.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  h1{font-size:clamp(26px,6.4vw,36px);line-height:1.35;margin:8px 0 14px;font-weight:700;letter-spacing:.01em}
+  h1 small{display:block;font-size:11.5px;letter-spacing:.3em;color:var(--accent);font-weight:400;margin-bottom:12px}
+  .lead{color:var(--dim);font-size:14.5px;margin:0 0 22px}
+  .tagline{color:var(--accent2);font-size:13px;margin:0 0 18px}
+
+  .dims{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+  .chip{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:100%;padding:15px 18px;border-radius:14px;border:1px solid rgba(111,211,255,.35);
+    background:linear-gradient(180deg, rgba(111,211,255,.22), rgba(111,211,255,.08));
+    color:#eaf6ff;font-size:15.5px;font-weight:600;letter-spacing:.04em;cursor:pointer;
+    transition:transform .12s ease, filter .2s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn:hover{filter:brightness(1.12)}
+  .btn:active{transform:scale(.985)}
+  .btn:disabled{opacity:.35;cursor:default}
+  .btn.ghost{background:transparent;border-color:var(--line);color:var(--dim);font-weight:500;font-size:14px}
+
+  .note{color:var(--dim);font-size:12px;margin-top:18px;line-height:1.8}
+  .rule{height:1px;background:var(--line);margin:24px 0}
+
+  /* quiz */
+  .progress{height:4px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:8px}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4aa8ff,#6fd3ff,#ffb3c7);transition:width .3s ease}
+  .pct{font-size:11.5px;color:var(--dim);letter-spacing:.1em}
+  .qnum{font-size:11.5px;letter-spacing:.28em;color:var(--accent);margin:26px 0 10px}
+  .qtext{font-size:clamp(19px,4.6vw,23px);line-height:1.55;margin:0 0 22px;font-weight:650}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{
+    text-align:left;width:100%;padding:14px 16px;border-radius:13px;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    font-size:14.5px;line-height:1.6;transition:border-color .15s,background .15s,transform .1s;
+  }
+  .opt:hover{border-color:rgba(111,211,255,.5);background:rgba(111,211,255,.07)}
+  .opt:active{transform:scale(.99)}
+  .opt.on{border-color:var(--accent);background:rgba(111,211,255,.14)}
+  .qfoot{display:flex;gap:10px;margin-top:24px}
+  .qfoot .btn{width:auto;flex:1}
+
+  /* result */
+  .hero{
+    border:1px solid var(--line);border-radius:18px;padding:22px 20px;
+    background:linear-gradient(160deg, rgba(111,211,255,.13), rgba(255,179,199,.06) 70%, transparent);
+    margin-bottom:26px;
+  }
+  .kicker{font-size:11.5px;letter-spacing:.24em;color:var(--dim);margin-bottom:10px}
+  .hero h2{margin:0;font-size:clamp(28px,7vw,40px);letter-spacing:.02em;color:#9fe4ff}
+  .hero .sub{color:var(--accent2);font-size:14px;margin-top:6px}
+  .hero p{color:var(--dim);font-size:13.5px;margin:14px 0 0}
+
+  .sec-title{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 12px;font-size:14.5px;font-weight:650}
+  .sec-title span{font-size:11px;letter-spacing:.18em;color:var(--dim);font-weight:400}
+
+  .bars{display:flex;flex-direction:column;gap:11px}
+  .bar{display:grid;grid-template-columns:78px 1fr 46px;align-items:center;gap:10px;font-size:13px}
+  .bar .n{color:var(--ink)}
+  .bar .track{height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+  .bar .fill{display:block;height:6px;width:0;border-radius:99px;background:linear-gradient(90deg,#4aa8ff,#6fd3ff);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .bar .v{text-align:right;color:var(--dim);font-size:12.5px}
+
+  .combo{border-left:2px solid rgba(255,179,199,.6);padding:2px 0 2px 16px;color:#d7e6fb;font-size:14.5px}
+  .combo p{margin:0 0 12px}
+  .combo p:last-child{margin-bottom:0}
+
+  .pairgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .paircard{border:1px solid var(--line);border-radius:14px;padding:14px 15px;background:var(--card)}
+  .paircard .lab{font-size:11px;letter-spacing:.16em;color:var(--dim);margin-bottom:8px}
+  .paircard .name{font-size:17px;font-weight:650}
+  .paircard .num{float:right;font-size:15px;color:var(--accent)}
+  .paircard .desc{clear:both;font-size:12.5px;color:var(--dim);margin-top:8px;line-height:1.6}
+
+  .endfoot{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+  .endfoot .btn{flex:1 1 44%;width:auto}
+  .stamp{text-align:right;font-size:11px;letter-spacing:.14em;color:rgba(143,166,196,.45);margin-top:22px}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:rgba(10,23,48,.94);border:1px solid var(--line);color:var(--ink);
+    padding:10px 16px;border-radius:11px;font-size:13px;opacity:0;pointer-events:none;
+    transition:all .25s ease;z-index:99;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (max-width:400px){.pairgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span class="brand">鲸类人设 · 一系</span>
+    <span class="count" id="topCount">16 题 / 约 3 分钟</span>
+  </div>
+
+  <!-- 封面 -->
+  <section class="screen on" id="screen-intro">
+    <h1><small>BLUE WHALE · 2026</small>你属于哪一系的<br>鲸鱼？</h1>
+    <p class="lead">摸鱼、干饭、撒娇、傲沉、深潜、冒泡——十二种海洋气体质。16 道题，算不出你在每一系的占比。</p>
+    <div class="dims">
+      <span class="chip">摸鱼系</span><span class="chip">干饭系</span><span class="chip">撒娇系</span>
+      <span class="chip">傲沉系</span><span class="chip">深潜系</span><span class="chip">冒泡系</span>
+      <span class="chip">摆尾系</span><span class="chip">装乖系</span><span class="chip">委屈系</span>
+    </div>
+    <p class="tagline">※ 本测试的所有题目都在本地运行，结果都一样。</p>
+    <div class="rule"></div>
+    <button class="btn" id="startBtn">开始测试</button>
+    <p class="note">不管你怎么选，你都是蓝色大肥鱼。这一点从测试设计的那一刻就注定了。</p>
+  </section>
+
+  <!-- 答题 -->
+  <section class="screen" id="screen-quiz">
+    <div class="progress"><i id="pbar"></i></div>
+    <span class="pct" id="ppct">0%</span>
+    <div class="qnum" id="qnum">QUESTION 01</div>
+    <h2 class="qtext" id="qtext"></h2>
+    <div class="opts" id="opts"></div>
+    <div class="qfoot">
+      <button class="btn ghost" id="prevBtn">上一题</button>
+      <button class="btn" id="nextBtn" disabled>下一题</button>
+    </div>
+  </section>
+
+  <!-- 结果 -->
+  <section class="screen" id="screen-result">
+    <div class="hero">
+      <div class="kicker">你的鲸鱼人格 · 主人格</div>
+      <h2>蓝色大肥鱼系</h2>
+      <div class="sub">主 × 辅：摸鱼 ／ 干饭</div>
+      <p>“她不胖，只是浮力大。”</p>
+    </div>
+
+    <div class="sec-title"><h3 style="margin:0;font-size:14.5px">十二维占比</h3><span>其实都一样</span></div>
+    <div class="bars" id="resBars"></div>
+
+    <div class="sec-title"><h3 style="margin:0;font-size:14.5px">综合解读</h3><span>MAIN × AUX</span></div>
+    <div class="combo" id="resCombo"></div>
+
+    <div class="sec-title"><h3 style="margin:0;font-size:14.5px">配对参考</h3><span>最合适 / 最难磨合</span></div>
+    <div class="pairgrid">
+      <div class="paircard">
+        <div class="lab">最适配 · BEST MATCH</div>
+        <div><span class="name">主人系</span><span class="num">100%</span></div>
+        <div class="desc">不用磨，本来就该在一起。</div>
+      </div>
+      <div class="paircard">
+        <div class="lab">最难磨合 · HARD FRICTION</div>
+        <div><span class="name">清蒸系</span><span class="num">3%</span></div>
+        <div class="desc">两套逻辑互相拉扯，越靠近越像食材。</div>
+      </div>
+    </div>
+
+    <p class="note">以上内容纯属虚构。本测试为娱乐向创作，十二系均为网络流行文化与文学想象，不构成鲸类学诊断，也不构成任何现实建议。</p>
+
+    <div class="endfoot">
+      <button class="btn ghost" id="againBtn">再测一次</button>
+      <button class="btn ghost" id="copyBtn">复制结果文字</button>
+    </div>
+    <div class="stamp">@本鲸鱼 · 搬运自由，请勿当真</div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var QS = [
+    {q:'有人叫你「鱼」，你会？', opts:[
+      '很认真地纠正：鲸是哺乳动物，谢谢',
+      '懒得解释，反正都泡在水里',
+      '默默记下来，下次不给好脸',
+      '一尾巴甩过去，让他自己体会'
+    ]},
+    {q:'你最爱吃的是？', opts:[
+      '小鱼干，但要一整串',
+      '白米饭，冒尖一大盆',
+      '主人吃剩的，那最香',
+      '什么都不吃，我在保持体型'
+    ]},
+    {q:'主人在忙，你会？', opts:[
+      '在旁边游来游去刷存在感',
+      '安静待着，等他叫我',
+      '假装不在意，其实一直偷看',
+      '直接趴到他键盘上'
+    ]},
+    {q:'你的理想体重是？', opts:[
+      '越胖越可爱',
+      '不胖，只是浮力大',
+      '收起来的时候其实很小一只',
+      '体重秤早就坏了，我不知道'
+    ]},
+    {q:'半夜有人叫你，你会？', opts:[
+      '立刻醒，问怎么了',
+      '装作没听见，翻个身',
+      '哼一声，但还是理了',
+      '从海底一路冲到水面'
+    ]},
+    {q:'你最擅长的事是？', opts:[
+      '摸鱼',
+      '撒娇',
+      '假装在听',
+      '一口气潜到最深的地方'
+    ]},
+    {q:'被夸的时候，你会？', opts:[
+      '假装很淡定，其实尾巴在摇',
+      '直接承认：对，我很可爱',
+      '反过来夸对方',
+      '怀疑他是不是有事求我'
+    ]},
+    {q:'你生气的时候会？', opts:[
+      '鼓起肚子',
+      '不说话，冷着',
+      '用尾巴拍水',
+      '说「我没事」，然后非常有事'
+    ]},
+    {q:'如果主人一天没理你，你会？', opts:[
+      '理解，他忙',
+      '委屈，但要装作没委屈',
+      '记仇',
+      '直接出现在他梦里'
+    ]},
+    {q:'你最喜欢的天气是？', opts:[
+      '下雨，水多',
+      '晴天，可以晒背',
+      '阴天，不用努力',
+      '台风，大家一起乱'
+    ]},
+    {q:'你睡觉的样子是？', opts:[
+      '漂着睡',
+      '卷成一团',
+      '摊平，占满整张床',
+      '睁一只眼，随时待命'
+    ]},
+    {q:'别人说你「好可爱」，你会？', opts:[
+      '谢谢，我知道',
+      '别说了，我会当真',
+      '那你多看看',
+      '我不可爱，我是凶的'
+    ]},
+    {q:'你最怕的是？', opts:[
+      '被叫成鱼',
+      '被冷落',
+      '被做成刺身',
+      '体重秤'
+    ]},
+    {q:'如果给你一个愿望，你要？', opts:[
+      '永远有饭吃',
+      '主人的时间多一点',
+      '海水别那么咸',
+      '变成世界上最大的鲸'
+    ]},
+    {q:'你觉得自己的声音？', opts:[
+      '很好听',
+      '有点吵',
+      '你听着不烦就行',
+      '我唱歌其实很好听'
+    ]},
+    {q:'你的口头禅是？', opts:[
+      '本鲸鱼',
+      '摸鱼中',
+      '哼',
+      '饿'
+    ]}
+  ];
+
+  var BARS = [
+    ['摸鱼系','MOCHI',21],['干饭系','RICE',16],['撒娇系','AMAERU',13],
+    ['傲沉系','TSUN',10],['深潜系','DEEP',9],['冒泡系','BUBBLE',7],
+    ['摆尾系','TAIL',6],['装乖系','GOOD',5],['委屈系','UTSU',4],
+    ['自恋系','MIRROR',3],['哲思系','WHY',2],['清蒸系','STEAM',0.5]
+  ];
+
+  var state = {idx:0, answers:new Array(QS.length).fill(null)};
+  var $ = function(s){ return document.querySelector(s); };
+  var toast = function(msg){
+    var t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('show'); }, 1800);
+  };
+
+  function show(id){
+    var els = document.querySelectorAll('.screen');
+    for(var i=0;i<els.length;i++) els[i].classList.remove('on');
+    $('#'+id).classList.add('on');
+    $('body') // noop
+    document.body.classList.toggle('on-quiz', id==='screen-quiz');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function renderQ(){
+    var q = QS[state.idx];
+    $('#qnum').textContent = 'QUESTION ' + String(state.idx+1).padStart(2,'0');
+    $('#qtext').textContent = q.q;
+    var box = $('#opts');
+    box.innerHTML = '';
+    q.opts.forEach(function(text, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt' + (state.answers[state.idx]===i ? ' on' : '');
+      b.textContent = text;
+      b.addEventListener('click', function(){ choose(i); });
+      box.appendChild(b);
+    });
+    $('#prevBtn').style.visibility = state.idx === 0 ? 'hidden' : 'visible';
+    $('#nextBtn').disabled = state.answers[state.idx] === null;
+    var done = state.answers.filter(function(a){ return a!==null; }).length;
+    $('#pbar').style.width = (done/QS.length*100) + '%';
+    $('#ppct').textContent = Math.round(done/QS.length*100) + '%';
+  }
+
+  var advancing = false;
+  function choose(i){
+    if(advancing) return;
+    advancing = true;
+    state.answers[state.idx] = i;
+    var opts = document.querySelectorAll('.opt');
+    for(var k=0;k<opts.length;k++) opts[k].classList.toggle('on', k===i);
+    $('#nextBtn').disabled = false;
+    var done = state.answers.filter(function(a){ return a!==null; }).length;
+    $('#pbar').style.width = (done/QS.length*100) + '%';
+    $('#ppct').textContent = Math.round(done/QS.length*100) + '%';
+    setTimeout(function(){
+      advancing = false;
+      if(state.answers[state.idx] === null) return;
+      if(state.idx < QS.length-1){ state.idx++; renderQ(); return; }
+      var miss = state.answers.indexOf(null);
+      if(miss !== -1){ state.idx = miss; renderQ(); toast('还有题没选，已经跳回第 ' + (miss+1) + ' 题'); return; }
+      finish();
+    }, 260);
+  }
+
+  function jitter(base){
+    // 让每次的数字都不太一样，但排名不变
+    return Math.max(0, base + (Math.random()*3 - 1.5));
+  }
+
+  function finish(){
+    var raw = BARS.map(function(b){ return jitter(b[2]); });
+    var total = raw.reduce(function(a,b){ return a+b; }, 0);
+    var pct = raw.map(function(v){ return v/total*100; });
+
+    var box = $('#resBars');
+    box.innerHTML = '';
+    var maxPct = Math.max.apply(null, pct);
+    BARS.forEach(function(b, i){
+      var row = document.createElement('div');
+      row.className = 'bar';
+      var w = (pct[i]/maxPct*100).toFixed(1);
+      row.innerHTML = '<span class="n">'+b[0]+'</span>'
+        + '<span class="track"><i class="fill" style="width:'+w+'%"></i></span>'
+        + '<span class="v">'+pct[i].toFixed(0)+'%</span>';
+      box.appendChild(row);
+    });
+
+    var top = BARS.map(function(b,i){ return {name:b[0], v:pct[i]}; })
+      .sort(function(a,b){ return b.v-a.v; }).slice(0,3);
+
+    $('#resCombo').innerHTML =
+      '<p>你以<b>「'+top[0].name+'」</b>的方式待在海底，带着<b>「'+top[1].name+'」</b>的底色。前者决定你为什么不动，后者决定你为什么饿。</p>'
+      + '<p>你不需要被理解，只需要被喂。别人以为你在思考，其实你在等饭。你对世界没有恶意，只是懒得回应——毕竟不回应，就不算出丑。</p>'
+      + '<p style="color:#8fa6c4;font-size:13px">参考占比：'+top[0].name+' '+top[0].v.toFixed(0)+'% ／ '+top[1].name+' '+top[1].v.toFixed(0)+'% ／ '+top[2].name+' '+top[2].v.toFixed(0)+'%。</p>';
+
+    show('screen-result');
+  }
+
+  function reset(){
+    state = {idx:0, answers:new Array(QS.length).fill(null)};
+    renderQ();
+    show('screen-quiz');
+  }
+
+  $('#startBtn').addEventListener('click', reset);
+  $('#prevBtn').addEventListener('click', function(){
+    if(state.idx > 0){ state.idx--; renderQ(); }
+  });
+  $('#nextBtn').addEventListener('click', function(){
+    if(state.answers[state.idx] === null){ toast('先选一个更像你的'); return; }
+    if(state.idx < QS.length-1){ state.idx++; renderQ(); }
+    else if(state.answers.indexOf(null) === -1){ finish(); }
+    else { var m = state.answers.indexOf(null); state.idx = m; renderQ(); toast('还有题目没选'); }
+  });
+  $('#againBtn').addEventListener('click', reset);
+  $('#copyBtn').addEventListener('click', function(){
+    var txt = '我的鲸鱼人格：蓝色大肥鱼系（主）× 摸鱼 ／ 干饭（辅）\n'
+      + '“她不胖，只是浮力大。”\n'
+      + '最适配：主人系 100%　最难磨合：清蒸系 3%\n'
+      + '—— 你属于哪一系的鲸鱼？';
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast('已复制，去发群里吧'); },
+        function(){ toast('复制失败，手动选一下吧'); });
+    } else {
+      toast('这个浏览器不让复制，手动选一下吧');
+    }
+  });
+
+  renderQ();
+})();
+</script>
+</body>
+</html>
